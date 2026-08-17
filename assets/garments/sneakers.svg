@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="grad_sneakers" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a78bfa;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7c3aed;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="18" fill="url(#grad_sneakers)" />
+  <path d="M18,60 L28,38 L58,38 C72,38 82,52 78,62 L18,62 Z" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+                   <line x1="40" y1="45" x2="48" y2="55" stroke="#ffffff" stroke-width="3"/>
+                   <line x1="45" y1="42" x2="53" y2="52" stroke="#ffffff" stroke-width="3"/>
+</svg>

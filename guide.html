@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laundrify - Complete Installation Guide & User Manual</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Modern CSS Variables - Rose Gold Light Theme Palette */
+        :root {
+            --bg-canvas: #fffbfb;
+            --bg-card: #ffffff;
+            --bg-subtle: #fef5f4;
+            --bg-badge: #fcf0ed;
+            --border-color: #f2e6e3;
+            --border-hover: #e2d5d2;
+            --primary-rose: #cca096;
+            --primary-rose-hover: #b38278;
+            --text-contrast: #4a3734;
+            --text-muted: #7a625e;
+            --text-light: #9c8480;
+            --emerald-green: #10b981;
+            --emerald-subtle: #ecfdf5;
+            --gold-accent: #d4af37;
+            --transition-speed: 0.25s;
+        }
+
+        /* Global Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-family: 'Outfit', 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: var(--bg-canvas);
+            color: var(--text-contrast);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Top Navigation Header */
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(74, 55, 52, 0.03);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            background-color: var(--primary-rose);
+            color: #ffffff;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 6px rgba(204, 160, 150, 0.3);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .brand-name {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-tagline {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--primary-rose);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 1px;
+        }
+
+        .header-btn {
+            background-color: var(--primary-rose);
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: background-color var(--transition-speed);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(204, 160, 150, 0.2);
+        }
+
+        .header-btn:hover {
+            background-color: var(--primary-rose-hover);
+        }
+
+        /* Hero Wrapper Section */
+        .hero {
+            text-align: center;
+            max-width: 800px;
+            margin: 60px auto 40px auto;
+            padding: 0 24px;
+        }
+
+        .hero-badge {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--primary-rose);
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-size: 2.4rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .hero-description {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            font-weight: 500;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        /* Main Workspace layout split */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 24px 80px 24px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 40px;
+        }
+
+        /* Sidebar Navigation Menu */
+        .sidebar {
+            position: sticky;
+            top: 110px;
+            height: fit-content;
+        }
+
+        .sidebar-menu {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+            list-style: none;
+            box-shadow: 0 4px 12px rgba(74, 55, 52, 0.02);
+        }
+
+        .sidebar-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--primary-rose);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 8px;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all var(--transition-speed);
+        }
+
+        .sidebar-item a:hover,
+        .sidebar-item.active a {
+            background-color: var(--bg-subtle);
+            color: var(--primary-rose);
+        }
+
+        .sidebar-item.active a {
+            font-weight: 700;
+        }
+
+        /* Main Content panels */
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .section-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 4px 16px rgba(74, 55, 52, 0.02);
+            scroll-margin-top: 100px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title span.number {
+            background-color: var(--bg-subtle);
+            color: var(--primary-rose);
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+
+        .para {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        /* Highlight & Info Box styles */
+        .info-box {
+            background-color: var(--bg-canvas);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .info-box-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--primary-rose);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .code-inline {
+            font-family: monospace;
+            background-color: #fce8e6;
+            color: #c5221f;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .code-block {
+            font-family: monospace;
+            background-color: #332724;
+            color: #f5dbd5;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            margin: 12px 0;
+            border: 1px solid #4a3734;
+        }
+
+        /* Features List Grid Layout */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .feat-card {
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all var(--transition-speed);
+        }
+
+        .feat-card:hover {
+            border-color: var(--primary-rose);
+            box-shadow: 0 4px 12px rgba(204, 160, 150, 0.05);
+        }
+
+        .feat-icon {
+            color: var(--primary-rose);
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            background-color: var(--bg-subtle);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feat-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .feat-desc {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* Operations Step layout */
+        .steps-container {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .step-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .step-num {
+            background-color: var(--primary-rose);
+            color: #ffffff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            shrink: 0;
+            box-shadow: 0 2px 6px rgba(204, 160, 150, 0.2);
+        }
+
+        .step-body {
+            flex-1: 1;
+        }
+
+        .step-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .step-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Devices Guide grid scale */
+        .device-box {
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            background-color: var(--bg-subtle);
+        }
+
+        .device-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .device-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Footer Credits */
+        footer {
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 24px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer-credit {
+            font-weight: 600;
+        }
+
+        .footer-credit a {
+            color: var(--primary-rose);
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            transition: color var(--transition-speed);
+        }
+
+        .footer-credit a:hover {
+            color: var(--primary-rose-hover);
+        }
+
+        /* Smartwatch to IMAX Responsiveness */
+
+        /* Ultra-large screens constraints */
+        @media (min-width: 1400px) {
+            .container {
+                max-width: 1300px;
+            }
+        }
+
+        /* Medium viewports (Mobile & Tablet) */
+        @media (max-width: 900px) {
+            header {
+                padding: 0 20px;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding-bottom: 40px;
+            }
+
+            .sidebar {
+                position: relative;
+                top: 0;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 10px;
+                justify-content: center;
+            }
+
+            .sidebar-title {
+                display: none;
+            }
+
+            .sidebar-item a {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .section-card {
+                padding: 24px;
+            }
+        }
+
+        /* Wearable Smartwatches viewports */
+        @media (max-width: 320px) {
+            html {
+                font-size: 13px;
+            }
+
+            header {
+                padding: 0 10px;
+                height: 60px;
+            }
+
+            .brand-name {
+                font-size: 0.95rem;
+            }
+
+            .brand-tagline {
+                font-size: 0.55rem;
+            }
+
+            .header-btn {
+                padding: 6px 10px;
+                font-size: 0.7rem;
+            }
+
+            .hero {
+                margin: 30px auto 20px auto;
+            }
+
+            .hero-title {
+                font-size: 1.4rem;
+            }
+
+            .sidebar-menu {
+                display: none; /* Hide navigation layout list on smartwatch */
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-card {
+                padding: 16px;
+                border-radius: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header bar -->
+    <header>
+        <div class="header-brand">
+            <div class="brand-logo">L</div>
+            <div class="brand-text">
+                <span class="brand-name">Laundrify</span>
+                <span class="brand-tagline">Project Guide</span>
+            </div>
+        </div>
+        <button class="header-btn" onclick="window.print()">Print Manual</button>
+    </header>
+
+    <!-- Marketing Hero -->
+    <section class="hero">
+        <span class="hero-badge">All-In-One Manual</span>
+        <h1 class="hero-title">Laundrify Operations & XAMPP Installation Guide</h1>
+        <p class="hero-description">
+            Complete technical guide explaining how to install and setup the project on Windows using XAMPP, database configurations, product features, and device sizing instructions.
+        </p>
+    </section>
+
+    <!-- Split Page Workspace -->
+    <main class="container">
+        
+        <!-- Sidebar Chapter Shortcuts -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li class="sidebar-title">Sections Guide</li>
+                <li class="sidebar-item active"><a href="#installation-guide">1. XAMPP Setup</a></li>
+                <li class="sidebar-item"><a href="#about-project">2. Overview</a></li>
+                <li class="sidebar-item"><a href="#core-features">3. Feature Details</a></li>
+                <li class="sidebar-item"><a href="#usage-guide">4. User Guide</a></li>
+                <li class="sidebar-item"><a href="#settings-credentials">5. Credentials</a></li>
+                <li class="sidebar-item"><a href="#responsiveness-sizing">6. Responsive Views</a></li>
+            </ul>
+        </aside>
+
+        <!-- Chapter Contents -->
+        <div class="content">
+
+            <!-- Section 1: XAMPP Installation -->
+            <section id="installation-guide" class="section-card">
+                <h2 class="section-title">
+                    <span class="number">1</span>
+                    <span>XAMPP Windows Installation Guide</span>
+                </h2>
+                <p class="para">
+                    Laundrify is built using PHP 8.x and MySQL. Follow these step-by-step instructions to install and run the system locally on Windows using XAMPP:
+                </p>
+
+                <div class="steps-container" style="margin-top: 15px;">
+                    <div class="step-row">
+                        <div class="step-num">1</div>
+                        <div class="step-body">
+                            <h4 class="step-title">Download & Install XAMPP</h4>
+                            <p class="step-desc">
+                                Download XAMPP for Windows (pre-configured with PHP 8.1, 8.2, or newer) from the official website: <a href="https://www.apachefriends.org/" target="_blank" style="color: var(--primary-rose); font-weight: bold;">apachefriends.org</a>. Run the installer and install XAMPP inside the default directory path: <code class="code-inline">C:\xampp</code>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">2</div>
+                        <div class="step-body">
+                            <h4 class="step-title">Deploy Project Code Folder</h4>
+                            <p class="step-desc">
+                                Copy the entire project code directory <code class="code-inline">Laundry</code> and paste it inside the XAMPP public htdocs root folder located at:
+                            </p>
+                            <div class="code-block">C:\xampp\htdocs\Laundry</div>
+                            <p class="step-desc">
+                                Verify that directories like <code class="code-inline">db.php</code>, <code class="code-inline">index.php</code>, and <code class="code-inline">assets/</code> are placed directly within that directory path.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">3</div>
+                        <div class="step-body">
+                            <h4 class="step-title">Start Apache & MySQL Modules</h4>
+                            <p class="step-desc">
+                                Open the **XAMPP Control Panel** desktop app. Click the **Start** button next to the **Apache** web server module and the **MySQL** database engine module. Confirm that both status labels light up green.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">4</div>
+                        <div class="step-body">
+                            <h4 class="step-title">Create Database in phpMyAdmin</h4>
+                            <p class="step-desc">
+                                Open your web browser and navigate to the database tool: <a href="http://localhost/phpmyadmin/" target="_blank" style="color: var(--primary-rose); font-weight: bold;">http://localhost/phpmyadmin/</a>.
+                                Click **New** in the left navigation sidebar. Name the database exactly:
+                            </p>
+                            <div class="code-block">laundry_db</div>
+                            <p class="step-desc">
+                                Leave collation settings as default (e.g. <code class="code-inline">utf8mb4_general_ci</code>) and click the **Create** button.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">5</div>
+                        <div class="step-body">
+                            <h4 class="step-title">Import database.sql Schema</h4>
+                            <p class="step-desc">
+                                Click on your newly created <code class="code-inline">laundry_db</code> database in the sidebar. Click the **Import** tab on the top navigation bar. Click **Choose File** and select the schema backup file located at:
+                            </p>
+                            <div class="code-block">C:\xampp\htdocs\Laundry\database.sql</div>
+                            <p class="step-desc">
+                                Scroll to the bottom of the page and click the **Import** or **Go** button to execute and build tables, constraints, default configurations, and default users.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">6</div>
+                        <div class="step-body">
+                            <h4 class="step-title">Access the System</h4>
+                            <p class="step-desc">
+                                In your browser, go to: <a href="http://localhost/Laundry/login.php" target="_blank" style="color: var(--primary-rose); font-weight: bold;">http://localhost/Laundry/login.php</a> to log in. You can also view the public showcase page at <code class="code-inline">http://localhost/Laundry/about.php</code>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Section 2: Overview -->
+            <section id="about-project" class="section-card">
+                <h2 class="section-title">
+                    <span class="number">2</span>
+                    <span>About Laundrify</span>
+                </h2>
+                <p class="para">
+                    Laundrify is a modern, single-shop dry cleaning and laundry booking management platform built using PHP, MySQL, CSS Grid, and Bootstrap modules.
+                </p>
+                <p class="para">
+                    Unlike complex multi-store systems, Laundrify is designed specifically for single-shop checkout points. The application tracks customer metrics, automates invoice math (subtotal, discounts, GST tax percentages), handles active washing states, logs operations costs, and prints narrow thermal receipts and A4 tax invoices without requiring external payment gateways or API configurations.
+                </p>
+            </section>
+
+            <!-- Section 3: Feature Details -->
+            <section id="core-features" class="section-card">
+                <h2 class="section-title">
+                    <span class="number">3</span>
+                    <span>System Features Details</span>
+                </h2>
+                <p class="para">
+                    A checklist of all functional modules built inside the private application console and how they work:
+                </p>
+                
+                <div class="features-grid">
+                    <div class="feat-card">
+                        <div class="feat-icon">🔍</div>
+                        <h4 class="feat-name">Search Console</h4>
+                        <p class="feat-desc">Quickly find customer profiles or lookup invoice tracking codes.</p>
+                    </div>
+
+                    <div class="feat-card">
+                        <div class="feat-icon">💳</div>
+                        <h4 class="feat-name">Cash Ledger Tracking</h4>
+                        <p class="feat-desc">Collect balances, select transaction sources (UPI, Card, Cash) and settle balances instantly.</p>
+                    </div>
+
+                    <div class="feat-card">
+                        <div class="feat-icon">🧥</div>
+                        <h4 class="feat-name">Booking Engine</h4>
+                        <p class="feat-desc">Calculate piece-based rates for dry cleaning and weight-based pricing for laundry loads.</p>
+                    </div>
+
+                    <div class="feat-card">
+                        <div class="feat-icon">🎟️</div>
+                        <h4 class="feat-name">Kanban Queue</h4>
+                        <p class="feat-desc">Move orders through washing phases: Pending, Processing, and Ready for Collection.</p>
+                    </div>
+
+                    <div class="feat-card">
+                        <div class="feat-icon">💵</div>
+                        <h4 class="feat-name">Expense Manager</h4>
+                        <p class="feat-desc">Record utility costs, payroll wages, rents, and chemical purchases to calculate net margins.</p>
+                    </div>
+
+                    <div class="feat-card">
+                        <div class="feat-icon">🖨️</div>
+                        <h4 class="feat-name">Dual Printing</h4>
+                        <p class="feat-desc">Generate 80mm thermal tickets with barcode references or A4 documents.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Operator Guide -->
+            <section id="usage-guide" class="section-card">
+                <h2 class="section-title">
+                    <span class="number">4</span>
+                    <span>Operator Instructions (How-To Manual)</span>
+                </h2>
+                <p class="para">
+                    Follow these step-by-step guides to run the laundry software:
+                </p>
+
+                <div class="steps-container">
+                    <div class="step-row">
+                        <div class="step-num">1</div>
+                        <div class="step-body">
+                            <h4 class="step-title">Adding Customers (Intake)</h4>
+                            <p class="step-desc">
+                                Click <strong>Add New Customer</strong> on the search homepage. Input name, mobile number, email, and address. This modal resolves screen overlay conflicts by placing forms outside layout flex grids. Saves customer records and redirects to their ledger sheet.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">2</div>
+                        <div class="step-body">
+                            <h4 class="step-title">Booking Piece or Weight Orders</h4>
+                            <p class="step-desc">
+                                Click **Order Per Piece** or **Order Per Weight** on a client profile. For pieces, select tab categories, choose the garment card, adjust rates, brand, and defect details. For weights, enter kilograms (KG) and garment counts. Toggle home-delivery settings, input discount values, advance payment amounts, select a payment source, and save the order.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">3</div>
+                        <div class="step-body">
+                            <h4 class="step-title">Tracking Progress & Delivering</h4>
+                            <p class="step-desc">
+                                Settle garments on the **Live Order Queue** board. Click **Start Washing** to begin processing, and **Mark as Ready** when ironed. To deliver, click **Complete / Deliver**. If there's an outstanding balance, the system will prompt you to collect the payment first.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-row">
+                        <div class="step-num">4</div>
+                        <div class="step-body">
+                            <h4 class="step-title">Logging Expenses</h4>
+                            <p class="step-desc">
+                                Log operational overheads under **Expense Ledger**. Enter the expense title, category, date, and amount. Daily expenses are automatically deducted from daily revenues to show net profit margins on the dashboard.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 5: Credentials & Setup -->
+            <section id="settings-credentials" class="section-card">
+                <h2 class="section-title">
+                    <span class="number">5</span>
+                    <span>System Credentials & Settings Setup</span>
+                </h2>
+                
+                <div class="info-box">
+                    <h3 class="info-box-title">System Users Database Logs</h3>
+                    <p class="para">
+                        Laundrify uses bcrypt-encrypted passwords for secure logins:
+                    </p>
+                    <ul class="para" style="list-style: none; padding-left: 0; font-weight: bold; margin-top: 10px; display: grid; gap: 8px;">
+                        <li>• Super Admin Account: Username: <code class="code-inline">admin</code> / Password: <code class="code-inline font-mono">admin123</code></li>
+                        <li>• Staff Operator Account: Username: <code class="code-inline">staff</code> / Password: <code class="code-inline font-mono">staff123</code></li>
+                    </ul>
+                </div>
+
+                <div class="info-box">
+                    <h3 class="info-box-title">Dynamic Settings Console</h3>
+                    <p class="para">
+                        Super Admins can edit shop configurations under **Shop Settings**. Updating parameters (Shop Name, Legal Entity Name, address, GSTIN, and customer care phone) dynamically updates all sidebar headers, invoices, thermal receipts, and login screens.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Section 6: Viewport Guide -->
+            <section id="responsiveness-sizing" class="section-card">
+                <h2 class="section-title">
+                    <span class="number">6</span>
+                    <span>Smartwatch-to-IMAX Responsive Sizing</span>
+                </h2>
+                <p class="para">
+                    Laundrify dynamically adjusts to all device screens:
+                </p>
+
+                <div class="features-grid" style="grid-template-columns: 1fr 1fr;">
+                    <div class="device-box">
+                        <h4 class="device-title">Smartwatch Displays (Width &le; 320px)</h4>
+                        <p class="device-desc">
+                            Collapses lists, hides non-critical columns (`.hide-wearable`), and turns standard tables into stacked card blocks. The sidebar wraps into a drawer menu accessible via a hamburger icon in the header.
+                        </p>
+                    </div>
+
+                    <div class="device-box">
+                        <h4 class="device-title">IMAX & 4K Screen Sizing (Width &ge; 2000px)</h4>
+                        <p class="device-desc">
+                            Constrains layout dimensions to a centered max-width viewport (`1920px`) with a soft background border to keep interfaces clear and readable on ultra-wide screens.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer Credit Layout -->
+    <footer>
+        <div class="footer-credit">
+            Designed and Developed by <a href="https://pranayparikh.vercel.app" target="_blank">Pranay Parikh</a>
+        </div>
+        <div>
+            &copy; 2026 Laundrify Inc. Project Documentation.
+        </div>
+    </footer>
+
+    <!-- Tab Active State Highlighter JS -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const sidebarLinks = document.querySelectorAll(".sidebar-item");
+            const sections = document.querySelectorAll(".section-card");
+
+            window.addEventListener("scroll", () => {
+                let current = "";
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 150) {
+                        current = section.getAttribute("id");
+                    }
+                });
+
+                sidebarLinks.forEach(li => {
+                    li.classList.remove("active");
+                    const linkAnchor = li.querySelector("a").getAttribute("href").substring(1);
+                    if (linkAnchor === current) {
+                        li.classList.add("active");
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
