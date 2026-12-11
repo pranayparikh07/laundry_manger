@@ -1,0 +1,45 @@
+========================================================================
+                      LAUNDRIFY SYSTEM FIX LOG
+========================================================================
+
+ERROR RESOLVED:
+Integrity constraint violation (1452): Cannot add or update a child row:
+a foreign key constraint fails ('laundry_db'.'order_items', CONSTRAINT 
+'order_items_ibfk_3' FOREIGN KEY ('service_id') REFERENCES 'services' ('id'))
+
+CAUSE OF ERROR:
+The booking page allowed garments to be added to the cart when no service 
+category (e.g., Dry Clean, Steam Iron) was selected or present (e.g., 
+defaulting service_id to 0). Upon checkout, the system attempted to insert 
+items with a service_id of 0 into the order_items table. Because there is 
+no service with an ID of 0 in the services configuration table, MySQL 
+correctly blocked the insert and threw a foreign key constraint violation.
+
+CORRECTION IMPLEMENTED (Keeping existing data intact):
+Instead of modifying any schema rules, we added client-side and server-side 
+data validations to gracefully detect and prevent empty service mapping selections:
+
+1. c:\xampp\htdocs\Laundry\order-booking.php
+   - Injected a Javascript validation check inside the addActiveToCart() 
+     function. If currentServiceId is 0 or invalid (e.g. no service is 
+     selected), the operator is prompted with a clean alert and blocked 
+     from adding the garment to the cart.
+   - Added database checks inside both the Piece-based and Weight-based 
+     service tabs blocks. If the services table is empty or missing required 
+     service classifications, a clear red warning banner is rendered directly 
+     inside the booking modals instructing the user to add/seed services in 
+     phpMyAdmin.
+
+2. c:\xampp\htdocs\Laundry\save-order.php
+   - Added pre-insertion verification checks inside the order items loop.
+   - For every order item being processed, the script executes a query to 
+     ensure that the service_id exists in the services table.
+   - If the check fails, an exception is thrown and the order database 
+     transaction is rolled back, returning a clean JSON error response 
+     detailing the exact service ID mismatch instead of crashing on a database 
+     error.
+
+These code-level validations prevent orders from getting corrupted or failing 
+to save, keeping all existing orders, customer profiles, and ledger accounts 
+entirely intact without any database schema restructurings required.
+========================================================================

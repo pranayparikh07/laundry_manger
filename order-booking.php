@@ -3,6 +3,43 @@ require_once 'db.php';
 
 $customer_id = isset($_GET['customer_id']) ? intval($_GET['customer_id']) : 0;
 $order_type  = isset($_GET['type']) ? $_GET['type'] : 'piece'; // 'piece' or 'weight'
+$edit_order_id = isset($_GET['edit_id']) ? intval($_GET['edit_id']) : 0;
+$edit_order = null;
+$edit_items = [];
+$edit_top_ups = [];
+$edit_payment_method = 'Cash';
+
+if ($edit_order_id > 0) {
+    $stmt_edit = $pdo->prepare("SELECT * FROM orders WHERE id = ?");
+    $stmt_edit->execute([$edit_order_id]);
+    $edit_order = $stmt_edit->fetch();
+    if (!$edit_order) {
+        header("Location: index.php?error=order_not_found");
+        exit;
+    }
+
+    $customer_id = intval($edit_order['customer_id']);
+    $order_type = $edit_order['order_type'];
+
+    $stmt_edit_items = $pdo->prepare("SELECT oi.*, g.name AS garment_name, s.name AS service_name
+                                     FROM order_items oi
+                                     LEFT JOIN garments g ON oi.garment_id = g.id
+                                     JOIN services s ON oi.service_id = s.id
+                                     WHERE oi.order_id = ?");
+    $stmt_edit_items->execute([$edit_order_id]);
+    $edit_items = $stmt_edit_items->fetchAll();
+
+    $stmt_edit_top_ups = $pdo->prepare("SELECT ot.*, tu.name AS topup_name
+                                       FROM order_top_ups ot
+                                       JOIN top_ups tu ON ot.top_up_id = tu.id
+                                       WHERE ot.order_id = ?");
+    $stmt_edit_top_ups->execute([$edit_order_id]);
+    $edit_top_ups = $stmt_edit_top_ups->fetchAll();
+
+    $stmt_payment_method = $pdo->prepare("SELECT payment_method FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1");
+    $stmt_payment_method->execute([$edit_order_id]);
+    $edit_payment_method = $stmt_payment_method->fetchColumn() ?: 'Cash';
+}
 
 // Verify customer exists
 $stmt = $pdo->prepare("SELECT * FROM customers WHERE id = ?");
@@ -45,7 +82,7 @@ include 'header.php';
         </a>
         <div>
             <h1 class="text-xl font-bold text-[#4a3734] tracking-tight">
-                Create Order (<?php echo ($order_type === 'piece') ? 'Per Piece Booking' : 'Weight-Based Booking'; ?>)
+                <?php echo $edit_order ? 'Edit Bill' : 'Create Order'; ?> (<?php echo ($order_type === 'piece') ? 'Per Piece Booking' : 'Weight-Based Booking'; ?>)
             </h1>
             <p class="text-xs text-[#7a625e] font-semibold">Add catalog garments or weight details under client name.</p>
         </div>
@@ -132,7 +169,7 @@ include 'header.php';
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-[10px] font-bold text-[#7a625e] uppercase tracking-wider">Order remarks (Printed on invoice)</label>
-                    <textarea id="order-notes" rows="2" class="mt-1 block w-full px-3.5 py-2.5 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] placeholder-slate-400 text-sm focus:ring-1 focus:ring-[#cca096] focus:outline-none" placeholder="e.g. Please check color bleeds, deliver before due date"></textarea>
+                    <textarea id="order-notes" rows="2" class="mt-1 block w-full px-3.5 py-2.5 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] placeholder-slate-400 text-sm focus:ring-1 focus:ring-[#cca096] focus:outline-none" placeholder="e.g. Please check color bleeds, deliver before due date"><?php echo htmlspecialchars($edit_order['notes'] ?? ''); ?></textarea>
                 </div>
                 <div>
                     <label class="block text-[10px] font-bold text-[#7a625e] uppercase tracking-wider">Workshop internal notes (Not printed)</label>
@@ -143,19 +180,19 @@ include 'header.php';
             <!-- Layout checkboxes -->
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 pt-3">
                 <label class="flex items-center space-x-2.5 cursor-pointer bg-[#fffbfb] p-2.5 rounded-xl border border-[#e2d5d2] hover:border-[#cca096]">
-                    <input type="checkbox" id="flag-home-deliver" class="rounded text-[#cca096] focus:ring-0 bg-white border-[#e2d5d2]">
+                    <input type="checkbox" id="flag-home-deliver" <?php echo !empty($edit_order['home_delivery']) ? 'checked' : ''; ?> class="rounded text-[#cca096] focus:ring-0 bg-white border-[#e2d5d2]">
                     <span class="text-xs font-semibold text-[#7a625e]">Home Deliver</span>
                 </label>
                 <label class="flex items-center space-x-2.5 cursor-pointer bg-[#fffbfb] p-2.5 rounded-xl border border-[#e2d5d2] hover:border-[#cca096]">
-                    <input type="checkbox" id="flag-send-sms" class="rounded text-[#cca096] focus:ring-0 bg-white border-[#e2d5d2]">
+                    <input type="checkbox" id="flag-send-sms" <?php echo !empty($edit_order['send_sms']) ? 'checked' : ''; ?> class="rounded text-[#cca096] focus:ring-0 bg-white border-[#e2d5d2]">
                     <span class="text-xs font-semibold text-[#7a625e]">Send SMS</span>
                 </label>
                 <label class="flex items-center space-x-2.5 cursor-pointer bg-[#fffbfb] p-2.5 rounded-xl border border-[#e2d5d2] hover:border-[#cca096]">
-                    <input type="checkbox" id="flag-send-email" class="rounded text-[#cca096] focus:ring-0 bg-white border-[#e2d5d2]">
+                    <input type="checkbox" id="flag-send-email" <?php echo !empty($edit_order['send_email']) ? 'checked' : ''; ?> class="rounded text-[#cca096] focus:ring-0 bg-white border-[#e2d5d2]">
                     <span class="text-xs font-semibold text-[#7a625e]">Send Email</span>
                 </label>
                 <label class="flex items-center space-x-2.5 cursor-pointer bg-[#fffbfb] p-2.5 rounded-xl border border-[#e2d5d2] hover:border-[#cca096]">
-                    <input type="checkbox" id="flag-print-tags" checked class="rounded text-[#cca096] focus:ring-0 bg-white border-[#e2d5d2]">
+                    <input type="checkbox" id="flag-print-tags" <?php echo !$edit_order || !empty($edit_order['print_tags']) ? 'checked' : ''; ?> class="rounded text-[#cca096] focus:ring-0 bg-white border-[#e2d5d2]">
                     <span class="text-xs font-semibold text-[#7a625e]">Print Tags</span>
                 </label>
                 <label class="flex items-center space-x-2.5 cursor-pointer bg-[#fffbfb] p-2.5 rounded-xl border border-[#e2d5d2] hover:border-[#cca096]">
@@ -176,7 +213,7 @@ include 'header.php';
         <div class="bg-white rounded-2xl border border-[#f2e6e3] p-6 shadow-sm flex flex-col justify-between min-h-[500px]">
             <div>
                 <div class="flex justify-between items-center text-xs text-[#7a625e] pb-3 border-b border-[#f2e6e3] font-semibold">
-                    <span>Order Date: <strong><?php echo date('d M Y'); ?></strong></span>
+                    <span>Order Date: <strong><?php echo $edit_order ? date('d M Y', strtotime($edit_order['order_date'])) : date('d M Y'); ?></strong></span>
                     <span>Price List: <strong class="text-[#cca096]">Default</strong></span>
                 </div>
 
@@ -185,8 +222,8 @@ include 'header.php';
                     <div>
                         <label class="block text-[10px] font-bold text-[#7a625e] uppercase tracking-wider">Delivery Due Date & Time</label>
                         <div class="grid grid-cols-2 gap-2 mt-1.5">
-                            <input type="date" id="due-date" value="<?php echo date('Y-m-d', strtotime('+3 days')); ?>" class="block w-full px-3 py-2 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] text-sm focus:ring-1 focus:ring-[#cca096] focus:outline-none font-semibold">
-                            <input type="time" id="due-time" value="20:00" class="block w-full px-3 py-2 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] text-sm focus:ring-1 focus:ring-[#cca096] focus:outline-none font-semibold">
+                            <input type="date" id="due-date" value="<?php echo $edit_order ? date('Y-m-d', strtotime($edit_order['due_date'])) : date('Y-m-d', strtotime('+3 days')); ?>" class="block w-full px-3 py-2 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] text-sm focus:ring-1 focus:ring-[#cca096] focus:outline-none font-semibold">
+                            <input type="time" id="due-time" value="<?php echo $edit_order ? date('H:i', strtotime($edit_order['due_date'])) : '20:00'; ?>" class="block w-full px-3 py-2 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] text-sm focus:outline-none font-semibold">
                         </div>
                     </div>
 
@@ -206,15 +243,15 @@ include 'header.php';
                             <span class="text-sm text-[#7a625e] font-medium">Discount</span>
                             <div class="flex items-center space-x-1.5 max-w-[150px]">
                                 <select id="discount-type" onchange="calculateSummary()" class="py-1 px-1.5 bg-[#fffbfb] border border-[#e2d5d2] rounded-lg text-xs text-[#7a625e] font-semibold focus:outline-none">
-                                    <option value="flat">Flat ₹</option>
-                                    <option value="percentage">%</option>
+                                    <option value="flat" <?php echo ($edit_order['discount_type'] ?? 'flat') === 'flat' ? 'selected' : ''; ?>>Flat ₹</option>
+                                    <option value="percentage" <?php echo ($edit_order['discount_type'] ?? '') === 'percentage' ? 'selected' : ''; ?>>%</option>
                                 </select>
-                                <input type="number" id="discount-val" value="0" oninput="calculateSummary()" class="w-16 py-1 px-2 bg-[#fffbfb] border border-[#e2d5d2] rounded-lg text-xs text-[#4a3734] font-bold text-center focus:outline-none">
+                                <input type="number" id="discount-val" value="<?php echo number_format((float)($edit_order['discount_value'] ?? 0), 2, '.', ''); ?>" oninput="calculateSummary()" class="w-16 py-1 px-2 bg-[#fffbfb] border border-[#e2d5d2] rounded-lg text-xs text-[#4a3734] font-bold text-center focus:outline-none">
                             </div>
                         </div>
                         
                         <div class="flex justify-between text-sm text-[#7a625e] font-medium">
-                            <span>Tax (18.00% GST)</span>
+                            <span>Tax (<?php echo number_format((float)($edit_order['tax_rate'] ?? 18), 2); ?>% GST)</span>
                             <span id="summary-tax" class="font-bold text-[#4a3734]">₹0.00</span>
                         </div>
 
@@ -230,12 +267,12 @@ include 'header.php';
                             <label class="block text-[10px] font-bold text-[#7a625e] uppercase tracking-wider mb-1">Advance Payment Source & Amount</label>
                             <div class="flex space-x-2">
                                 <select id="payment-method" class="block w-1/2 px-3 py-2 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] text-sm focus:outline-none font-semibold">
-                                    <option value="Cash">Cash Source</option>
-                                    <option value="Card">Card Swipe</option>
-                                    <option value="UPI">UPI Payment</option>
-                                    <option value="Wallet">Store Wallet</option>
+                                    <option value="Cash" <?php echo $edit_payment_method === 'Cash' ? 'selected' : ''; ?>>Cash Source</option>
+                                    <option value="Card" <?php echo $edit_payment_method === 'Card' ? 'selected' : ''; ?>>Card Swipe</option>
+                                    <option value="UPI" <?php echo $edit_payment_method === 'UPI' ? 'selected' : ''; ?>>UPI Payment</option>
+                                    <option value="Wallet" <?php echo $edit_payment_method === 'Wallet' ? 'selected' : ''; ?>>Store Wallet</option>
                                 </select>
-                                <input type="number" id="advance-paid" value="0" oninput="calculateSummary()" class="block w-1/2 px-3 py-2 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] text-sm focus:outline-none focus:ring-1 focus:ring-[#cca096] font-bold" placeholder="₹ Amount">
+                                <input type="number" id="advance-paid" value="<?php echo $edit_order ? number_format($edit_order['advance_paid'], 2, '.', '') : '0'; ?>" oninput="calculateSummary()" <?php echo $edit_order ? 'readonly' : ''; ?> class="block w-1/2 px-3 py-2 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] text-sm focus:outline-none focus:ring-1 focus:ring-[#cca096] font-bold" placeholder="₹ Amount">
                             </div>
                         </div>
 
@@ -251,7 +288,7 @@ include 'header.php';
             <div class="mt-8 space-y-3">
                 <button type="button" onclick="submitOrder()" class="w-full py-3.5 bg-[#cca096] hover:bg-[#b38278] text-white rounded-2xl text-sm font-black tracking-wider shadow flex items-center justify-center space-x-2 transition-all">
                     <i class="bi bi-check2-circle text-lg"></i>
-                    <span>Save Order (Ctrl+S)</span>
+                    <span><?php echo $edit_order ? 'Update Bill' : 'Save Order (Ctrl+S)'; ?></span>
                 </button>
                 
                 <button type="button" onclick="getSignature()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-[#7a625e] rounded-xl text-xs font-bold transition-all">
@@ -287,6 +324,19 @@ include 'header.php';
                     <div>
                         <!-- Services Tabs -->
                         <div class="flex flex-wrap gap-2 pb-4 border-b border-slate-100 mb-4" id="service-tabs-container">
+                            <?php 
+                            $has_piece_service = false;
+                            foreach ($services as $s) {
+                                if ($s['rate_type'] === 'piece') {
+                                    $has_piece_service = true;
+                                    break;
+                                }
+                            }
+                            if (!$has_piece_service): ?>
+                                <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-xl text-xs font-bold w-full" role="alert">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i> No piece-based dry cleaning services are configured in your database settings table! Please add services in phpMyAdmin.
+                                </div>
+                            <?php endif; ?>
                             <?php foreach ($services as $i => $s): ?>
                                 <?php if ($s['rate_type'] === 'piece'): ?>
                                     <button type="button" onclick="selectService(<?php echo $s['id']; ?>, '<?php echo htmlspecialchars($s['name']); ?>')" 
@@ -404,6 +454,19 @@ include 'header.php';
                 <div>
                     <label class="block text-xs font-bold text-[#7a625e] uppercase tracking-wider mb-2">Weight Service Categories</label>
                     <div class="grid grid-cols-2 gap-2" id="weight-services-container">
+                        <?php 
+                        $has_weight_service = false;
+                        foreach ($services as $s) {
+                            if ($s['rate_type'] === 'weight') {
+                                $has_weight_service = true;
+                                break;
+                            }
+                        }
+                        if (!$has_weight_service): ?>
+                            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-xl text-xs font-bold col-span-2" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i> No weight-based dry cleaning services are configured in your database settings table! Please add services in phpMyAdmin.
+                            </div>
+                        <?php endif; ?>
                         <?php foreach ($services as $s): ?>
                             <?php if ($s['rate_type'] === 'weight'): ?>
                                 <button type="button" onclick="selectWeightService(<?php echo $s['id']; ?>, '<?php echo htmlspecialchars($s['name']); ?>', 130)"
@@ -512,6 +575,37 @@ include 'header.php';
     
     var orderType = '<?php echo $order_type; ?>';
     var customerId = <?php echo $customer_id; ?>;
+    var editingOrderId = <?php echo $edit_order_id; ?>;
+    var initialOrder = <?php echo json_encode([
+        'order' => $edit_order,
+        'items' => array_map(function ($item) {
+            return [
+                'id' => (int)$item['id'],
+                'garment_id' => $item['garment_id'] !== null ? (int)$item['garment_id'] : null,
+                'garment_name' => $item['garment_name'] ?: 'Weight-Based Laundry',
+                'service_id' => (int)$item['service_id'],
+                'service_name' => $item['service_name'],
+                'quantity' => (int)$item['quantity'],
+                'rate' => (float)$item['rate'],
+                'amount' => (float)$item['amount'],
+                'brand' => $item['brand'],
+                'color' => $item['color'],
+                'defect_description' => $item['defect_description'],
+                'weight' => $item['weight'] !== null ? (float)$item['weight'] : null,
+                'number_of_garments' => $item['number_of_garments'] !== null ? (int)$item['number_of_garments'] : null
+            ];
+        }, $edit_items),
+        'top_ups' => array_map(function ($top_up) {
+            return [
+                'id' => (int)$top_up['top_up_id'],
+                'name' => $top_up['topup_name'],
+                'rate' => (float)$top_up['rate'],
+                'qty' => (int)$top_up['quantity'],
+                'amount' => (float)$top_up['amount']
+            ];
+        }, $edit_top_ups)
+    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
+    var taxRate = editingOrderId ? parseFloat(initialOrder.order.tax_rate) : 18.00;
     var cartItems = [];
     var selectedTopUps = {};
     var isExpress = false;
@@ -525,6 +619,26 @@ include 'header.php';
         var firstWeight = $(".weight-service-btn").first();
         if (firstWeight.length) {
             firstWeight.click();
+        }
+
+        if (initialOrder.order) {
+            cartItems = initialOrder.items;
+            isExpress = parseInt(initialOrder.order.express_service, 10) === 1;
+            if (isExpress) {
+                $("#btn-express-service").addClass("border-amber-500 bg-amber-500/10 text-amber-600").removeClass("border-[#e2d5d2] text-[#7a625e] bg-white");
+            }
+            initialOrder.top_ups.forEach(function(topUp) {
+                var checkbox = $("#tu-check-" + topUp.id);
+                if (checkbox.length) {
+                    checkbox.prop("checked", true);
+                    $("#tu-qty-" + topUp.id).val(topUp.qty);
+                    $("#tu-qty-container-" + topUp.id).removeClass("hidden");
+                    $("#tu-amt-" + topUp.id).text("₹" + parseFloat(topUp.amount).toFixed(2));
+                    $("#top-up-card-" + topUp.id).addClass("border-[#cca096] bg-[#fef5f4]/50");
+                    selectedTopUps[topUp.id] = topUp;
+                }
+            });
+            renderCartTable();
         }
 
         $(window).keydown(function(event) {
@@ -629,6 +743,10 @@ include 'header.php';
     function addActiveToCart() {
         if (selectedGarmentId === 0) {
             alert("Please select a garment first!");
+            return;
+        }
+        if (currentServiceId === 0 || isNaN(currentServiceId)) {
+            alert("Please select a service category (e.g. Dry Clean, Steam Iron) from the tabs before adding.");
             return;
         }
         
@@ -856,7 +974,6 @@ include 'header.php';
         discountAmt = Math.min(subtotal, discountAmt);
         
         var preTaxTotal = subtotal - discountAmt;
-        var taxRate = 18.00;
         var taxAmt = preTaxTotal > 0 ? preTaxTotal * (taxRate / 100) : 0;
         
         var grandTotal = preTaxTotal + taxAmt;
@@ -901,7 +1018,6 @@ include 'header.php';
         }
         
         var preTaxTotal = subtotal - discountAmt;
-        var taxRate = 18.00;
         var taxAmt = preTaxTotal > 0 ? preTaxTotal * (taxRate / 100) : 0;
         var grandTotal = preTaxTotal + taxAmt;
         var advancePaid = parseFloat($("#advance-paid").val() || 0);
@@ -912,6 +1028,7 @@ include 'header.php';
         var fullDueDateTime = dueDate + " " + dueTime + ":00";
         
         var orderData = {
+            order_id: editingOrderId,
             customer_id: customerId,
             order_type: orderType,
             due_date: fullDueDateTime,
@@ -945,7 +1062,7 @@ include 'header.php';
                 try {
                     var res = typeof response === 'string' ? JSON.parse(response) : response;
                     if (res.status === 'success') {
-                        window.location.href = "invoice.php?id=" + res.order_id + "&print_auto=true";
+                        window.location.href = "invoice.php?id=" + res.order_id + (editingOrderId ? "" : "&print_auto=true");
                     } else {
                         alert("Error saving order: " + res.message);
                     }

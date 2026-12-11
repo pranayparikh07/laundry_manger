@@ -43,6 +43,16 @@ $stmt_items = $pdo->prepare("SELECT oi.*,
                              WHERE oi.order_id = ?");
 $stmt_items->execute([$order_id]);
 $items = $stmt_items->fetchAll();
+$total_quantity = 0;
+foreach ($items as $item) {
+    $total_quantity += !empty($item['weight'])
+        ? max(1, intval($item['number_of_garments'] ?? 0))
+        : intval($item['quantity']);
+}
+
+$stmt_payment = $pdo->prepare("SELECT payment_method FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1");
+$stmt_payment->execute([$order_id]);
+$payment_method = $stmt_payment->fetchColumn() ?: 'Cash';
 
 // Fetch selected top-ups
 $stmt_topups = $pdo->prepare("SELECT ot.*, tu.name as topup_name 
@@ -78,6 +88,11 @@ include 'header.php';
             class="px-4 py-2 bg-white border border-[#e2d5d2] text-[#7a625e] hover:bg-[#fef5f4] rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-colors shadow-sm">
             <i class="bi bi-plus-lg"></i>
             <span>BOOK ANOTHER</span>
+        </a>
+        <a href="order-booking.php?edit_id=<?php echo $order['id']; ?>"
+            class="px-4 py-2 bg-white border border-[#e2d5d2] text-[#7a625e] hover:bg-[#fef5f4] rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-colors shadow-sm">
+            <i class="bi bi-pencil-square"></i>
+            <span>EDIT BILL</span>
         </a>
     </div>
 </div>
@@ -161,6 +176,11 @@ include 'header.php';
                                 <td class="py-1.5 text-right">₹<?php echo number_format($item['amount'], 2); ?></td>
                             </tr>
                         <?php endforeach; ?>
+                        <tr class="border-t border-slate-400 font-bold">
+                            <td class="py-1.5" colspan="2">Total Quantity</td>
+                            <td class="py-1.5 text-center"><?php echo $total_quantity; ?></td>
+                            <td></td>
+                        </tr>
                         
                         <!-- Top Ups list -->
                         <?php foreach ($order_topups as $tu): ?>
@@ -199,7 +219,7 @@ include 'header.php';
                     <span>₹<?php echo number_format($order['grand_total'], 2); ?></span>
                 </div>
                 <div class="flex justify-between font-bold text-slate-600">
-                    <span>Advance (<?php echo htmlspecialchars($order['payment_method']); ?>):</span>
+                    <span>Advance (<?php echo htmlspecialchars($payment_method); ?>):</span>
                     <span>₹<?php echo number_format($order['advance_paid'], 2); ?></span>
                 </div>
                 <div class="flex justify-between font-black text-xs text-rose-600 pt-0.5">
@@ -336,6 +356,10 @@ include 'header.php';
                 </div>
                 <div>
                     <table class="w-full text-right text-[10px] space-y-1.5">
+                        <tr>
+                            <td class="text-slate-500">Total Quantity:</td>
+                            <td class="font-semibold text-slate-800"><?php echo $total_quantity; ?></td>
+                        </tr>
                         <tr>
                             <td class="text-slate-500">Subtotal:</td>
                             <td class="font-semibold text-slate-800">₹<?php echo number_format($order['subtotal'], 2); ?></td>

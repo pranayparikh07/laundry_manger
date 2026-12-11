@@ -5,7 +5,7 @@ check_super_admin(); // Enforce Super Admin validation
 $error_msg = '';
 $success_msg = '';
 
-// Handle expense logging
+// Handle expense logging (Create)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'log_expense') {
     $title    = trim($_POST['title'] ?? '');
     $amount   = floatval($_POST['amount'] ?? 0);
@@ -26,7 +26,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
 }
 
-// Handle delete expense entry
+// Handle expense update (Edit)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_expense') {
+    $expense_id = intval($_POST['expense_id'] ?? 0);
+    $title      = trim($_POST['title'] ?? '');
+    $amount     = floatval($_POST['amount'] ?? 0);
+    $category   = $_POST['category'] ?? 'Others';
+    $date       = $_POST['expense_date'] ?? date('Y-m-d');
+    $notes      = trim($_POST['notes'] ?? '');
+
+    if ($expense_id > 0 && !empty($title) && $amount > 0) {
+        try {
+            $stmt = $pdo->prepare("UPDATE expenses SET title = ?, amount = ?, category = ?, expense_date = ?, notes = ? WHERE id = ?");
+            $stmt->execute([$title, $amount, $category, $date, $notes, $expense_id]);
+            $success_msg = "Expense entry '$title' updated successfully!";
+        } catch (\PDOException $e) {
+            $error_msg = "Error updating expense details: " . $e->getMessage();
+        }
+    } else {
+        $error_msg = "Expense Title and a valid Amount in Rupees are required!";
+    }
+}
+
+// Handle delete expense entry (Remove)
 if (isset($_GET['delete_id'])) {
     $del_id = intval($_GET['delete_id']);
     try {
@@ -53,7 +75,7 @@ include 'header.php';
 <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
     <div>
         <h1 class="text-2xl font-bold text-[#4a3734] tracking-tight">Expense Ledger Manager</h1>
-        <p class="text-[#7a625e] text-sm font-medium">Log store utility overheads, detergent chemical bulk purchases and payrolls.</p>
+        <p class="text-[#7a625e] text-sm font-medium">Log, update, or remove store utility overheads, detergent chemical bulk purchases, and payrolls.</p>
     </div>
     <div class="flex items-center space-x-3">
         <button type="button" data-bs-toggle="modal" data-bs-target="#logExpenseModal"
@@ -130,7 +152,17 @@ include 'header.php';
                             <td class="px-6 py-4 text-end text-sm font-black text-rose-600">
                                 -₹<?php echo number_format($exp['amount'], 2); ?>
                             </td>
-                            <td class="px-6 py-4 text-end">
+                            <td class="px-6 py-4 text-end space-x-3">
+                                <button type="button" 
+                                    class="text-[#cca096] hover:text-[#b38278] text-xs font-bold transition-colors edit-expense-btn"
+                                    data-id="<?php echo $exp['id']; ?>"
+                                    data-title="<?php echo htmlspecialchars($exp['title']); ?>"
+                                    data-amount="<?php echo htmlspecialchars($exp['amount']); ?>"
+                                    data-category="<?php echo htmlspecialchars($exp['category']); ?>"
+                                    data-date="<?php echo htmlspecialchars($exp['expense_date']); ?>"
+                                    data-notes="<?php echo htmlspecialchars($exp['notes'] ?? ''); ?>">
+                                    Edit
+                                </button>
                                 <a href="admin-expenses.php?delete_id=<?php echo $exp['id']; ?>"
                                     onclick="return confirm('Are you sure you want to delete this expense record?')"
                                     class="text-rose-600 hover:text-rose-700 text-xs font-bold transition-colors">
@@ -145,7 +177,7 @@ include 'header.php';
     </div>
 </div>
 
-<!-- Log Expense Modal -->
+<!-- Log Expense Modal (Create) -->
 <div class="modal fade" id="logExpenseModal" tabindex="-1" aria-labelledby="logExpenseModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content bg-white border border-[#f2e6e3] rounded-2xl text-[#4a3734]">
@@ -206,6 +238,94 @@ include 'header.php';
         </div>
     </div>
 </div>
+
+<!-- Edit Expense Modal (Update) -->
+<div class="modal fade" id="editExpenseModal" tabindex="-1" aria-labelledby="editExpenseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-white border border-[#f2e6e3] rounded-2xl text-[#4a3734]">
+            <div class="modal-header border-bottom border-[#f2e6e3] px-6 py-4 bg-[#fef5f4]/30">
+                <h5 class="modal-title font-bold text-[#4a3734] flex items-center space-x-2" id="editExpenseModalLabel">
+                    <i class="bi bi-pencil-square text-[#cca096]"></i>
+                    <span>EDIT STORE EXPENSE</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="admin-expenses.php" method="POST">
+                <input type="hidden" name="action" value="update_expense">
+                <input type="hidden" name="expense_id" id="edit_expense_id">
+                <div class="modal-body p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-[#7a625e] uppercase tracking-wider">Expense Item / Title *</label>
+                        <input name="title" id="edit_title" type="text" required 
+                            class="mt-1 block w-full px-4 py-2.5 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] focus:outline-none focus:ring-1 focus:ring-[#cca096] transition-all text-sm font-semibold">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-[#7a625e] uppercase tracking-wider">Amount Mapped (₹) *</label>
+                            <input name="amount" id="edit_amount" type="number" step="0.01" required 
+                                class="mt-1 block w-full px-4 py-2.5 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] focus:outline-none focus:ring-1 focus:ring-[#cca096] transition-all text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#7a625e] uppercase tracking-wider">Date *</label>
+                            <input name="expense_date" id="edit_expense_date" type="date" required 
+                                class="mt-1 block w-full px-4 py-2.5 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] text-sm focus:outline-none focus:ring-1 focus:ring-[#cca096] transition-all font-semibold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-[#7a625e] uppercase tracking-wider">Expense Category</label>
+                        <select name="category" id="edit_category" class="mt-1.5 block w-full px-4 py-2.5 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] font-semibold text-sm focus:outline-none focus:ring-1 focus:ring-[#cca096] transition-all">
+                            <option value="Detergents/Chemicals">Detergents & Cleaning Chemicals</option>
+                            <option value="Utility Bills">Utility Bills (Power, Water, Net)</option>
+                            <option value="Rent">Shop Rent Payment</option>
+                            <option value="Salaries">Employee Salaries / Wages</option>
+                            <option value="Others">Others / Sundry Purchases</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-[#7a625e] uppercase tracking-wider">Description / Remarks</label>
+                        <textarea name="notes" id="edit_notes" rows="2"
+                            class="mt-1 block w-full px-4 py-2.5 bg-[#fffbfb] border border-[#e2d5d2] rounded-xl text-[#4a3734] focus:outline-none focus:ring-1 focus:ring-[#cca096] transition-all text-xs font-semibold"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-[#f2e6e3] px-6 py-4 flex justify-end space-x-3">
+                    <button type="button" class="px-4 py-2 bg-slate-100 text-[#7a625e] rounded-xl text-sm font-bold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-[#cca096] text-white rounded-xl text-sm font-black shadow transition-all">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Populate and show the Edit Expense Modal
+    const editButtons = document.querySelectorAll('.edit-expense-btn');
+    editButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.getAttribute('data-id');
+            const title = this.getAttribute('data-title');
+            const amount = this.getAttribute('data-amount');
+            const category = this.getAttribute('data-category');
+            const date = this.getAttribute('data-date');
+            const notes = this.getAttribute('data-notes');
+
+            document.getElementById('edit_expense_id').value = id;
+            document.getElementById('edit_title').value = title;
+            document.getElementById('edit_amount').value = amount;
+            document.getElementById('edit_category').value = category;
+            document.getElementById('edit_expense_date').value = date;
+            document.getElementById('edit_notes').value = notes;
+
+            // Trigger Bootstrap modal display
+            const editModal = new bootstrap.Modal(document.getElementById('editExpenseModal'));
+            editModal.show();
+        });
+    });
+});
+</script>
 
 <?php
 include 'footer.php';

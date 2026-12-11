@@ -203,11 +203,15 @@ include 'header.php';
 
 <!-- Recent Orders Table -->
 <div class="bg-white rounded-2xl border border-[#f2e6e3] overflow-hidden shadow-sm">
-    <div class="px-6 py-4 bg-[#fef5f4]/30 border-b border-[#f2e6e3] flex justify-between items-center">
+    <div class="px-6 py-4 bg-[#fef5f4]/30 border-b border-[#f2e6e3] flex flex-wrap justify-between items-center gap-3">
         <h3 class="text-sm font-bold text-[#4a3734] flex items-center space-x-2">
             <i class="bi bi-list-check text-[#cca096]"></i>
             <span>Recent Booking Receipts (Last 10)</span>
         </h3>
+        <a href="all-bills.php" class="inline-flex items-center space-x-2 px-4 py-2 bg-[#cca096] hover:bg-[#b38278] text-white rounded-xl text-xs font-bold shadow-sm transition-colors">
+            <i class="bi bi-receipt"></i>
+            <span>View All Bills</span>
+        </a>
     </div>
     
     <?php if (empty($recent_orders)): ?>
