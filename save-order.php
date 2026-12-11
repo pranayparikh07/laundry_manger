@@ -87,10 +87,13 @@ try {
         $pdo->prepare("DELETE FROM order_items WHERE order_id = ?")->execute([$order_id]);
         $pdo->prepare("DELETE FROM order_top_ups WHERE order_id = ?")->execute([$order_id]);
     } else {
-        // Generate sequential order number (T7100 + next ID)
-        $stmt_seq = $pdo->query("SELECT MAX(id) as max_id FROM orders");
-        $max_id = intval($stmt_seq->fetch()['max_id'] ?? 0);
-        $order_number = 'T' . (7108 + ($max_id > 0 ? ($max_id) : 0));
+        $stmt_seq = $pdo->query("SELECT order_number
+                                 FROM orders
+                                 WHERE order_number REGEXP '^[0-9]+$'
+                                 ORDER BY CAST(order_number AS UNSIGNED) DESC
+                                 LIMIT 1");
+        $last_bill_number = $stmt_seq->fetchColumn();
+        $order_number = str_pad((string)((int)$last_bill_number + 1), 4, '0', STR_PAD_LEFT);
 
         $stmt_ord = $pdo->prepare("INSERT INTO orders (
             order_number, customer_id, user_id, order_type, order_date, due_date, status,

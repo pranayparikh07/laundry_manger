@@ -56,6 +56,26 @@ $categories = $pdo->query("SELECT * FROM categories WHERE name != 'Weight Based'
 
 // 2. Fetch Services
 $services = $pdo->query("SELECT * FROM services ORDER BY id")->fetchAll();
+$default_piece_service_id = 0;
+$default_weight_service_id = 0;
+foreach ($services as $service) {
+    $service_name = strtolower(trim($service['name']));
+    if ($service['rate_type'] === 'piece') {
+        if ($default_piece_service_id === 0) {
+            $default_piece_service_id = (int)$service['id'];
+        }
+        if ($service_name === 'dry clean') {
+            $default_piece_service_id = (int)$service['id'];
+        }
+    } elseif ($service['rate_type'] === 'weight') {
+        if ($default_weight_service_id === 0) {
+            $default_weight_service_id = (int)$service['id'];
+        }
+        if (strpos($service_name, 'wash') !== false && strpos($service_name, 'iron') !== false) {
+            $default_weight_service_id = (int)$service['id'];
+        }
+    }
+}
 
 // 3. Fetch Garments
 $garments = $pdo->query("SELECT g.*, c.name as category_name FROM garments g JOIN categories c ON g.category_id = c.id ORDER BY g.id")->fetchAll();
@@ -341,7 +361,7 @@ include 'header.php';
                                 <?php if ($s['rate_type'] === 'piece'): ?>
                                     <button type="button" onclick="selectService(<?php echo $s['id']; ?>, '<?php echo htmlspecialchars($s['name']); ?>')" 
                                         id="btn-service-<?php echo $s['id']; ?>"
-                                        class="px-4 py-2 rounded-xl text-xs font-bold transition-all service-tab-btn <?php echo ($i === 0) ? 'bg-[#cca096] text-white shadow-sm' : 'bg-slate-100 text-[#7a625e] hover:bg-slate-200 border border-transparent'; ?>">
+                                        class="px-4 py-2 rounded-xl text-xs font-bold transition-all service-tab-btn <?php echo ((int)$s['id'] === $default_piece_service_id) ? 'bg-[#cca096] text-white shadow-sm' : 'bg-slate-100 text-[#7a625e] hover:bg-slate-200 border border-transparent'; ?>">
                                         <?php echo htmlspecialchars($s['name']); ?>
                                     </button>
                                 <?php endif; ?>
@@ -470,7 +490,7 @@ include 'header.php';
                         <?php foreach ($services as $s): ?>
                             <?php if ($s['rate_type'] === 'weight'): ?>
                                 <button type="button" onclick="selectWeightService(<?php echo $s['id']; ?>, '<?php echo htmlspecialchars($s['name']); ?>', 130)"
-                                    class="py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-[#7a625e] hover:text-[#cca096] transition-all weight-service-btn"
+                                    class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all weight-service-btn <?php echo ((int)$s['id'] === $default_weight_service_id) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-50 border border-slate-200 text-[#7a625e] hover:text-[#cca096]'; ?>"
                                     id="btn-wservice-<?php echo $s['id']; ?>">
                                     <?php echo htmlspecialchars($s['name']); ?>
                                 </button>
@@ -611,14 +631,14 @@ include 'header.php';
     var isExpress = false;
 
     $(document).ready(function() {
-        var firstService = $(".service-tab-btn").first();
-        if (firstService.length) {
-            firstService.click();
+        var defaultPieceService = $("#btn-service-<?php echo $default_piece_service_id; ?>");
+        if (defaultPieceService.length) {
+            defaultPieceService.click();
         }
         
-        var firstWeight = $(".weight-service-btn").first();
-        if (firstWeight.length) {
-            firstWeight.click();
+        var defaultWeightService = $("#btn-wservice-<?php echo $default_weight_service_id; ?>");
+        if (defaultWeightService.length) {
+            defaultWeightService.click();
         }
 
         if (initialOrder.order) {
