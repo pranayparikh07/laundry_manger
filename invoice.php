@@ -30,7 +30,6 @@ $shop_name   = $settings['shop_name'] ?? 'Tumbledry';
 $entity_name = $settings['entity_name'] ?? 'M/s Anish Enterprise';
 $shop_address = $settings['address'] ?? '';
 $shop_phone   = $settings['phone'] ?? '';
-$shop_gstin   = $settings['gstin'] ?? '';
 
 // Fetch order items
 $stmt_items = $pdo->prepare("SELECT oi.*, 
@@ -117,10 +116,6 @@ include 'header.php';
                 </div>
             </div>
             
-            <div class="text-center py-1.5 font-bold uppercase text-[9px] border-b border-dashed border-slate-400">
-                Bill of Supply GSTIN: <?php echo htmlspecialchars($shop_gstin); ?>
-            </div>
-
             <!-- Metadata info -->
             <div class="py-2 flex justify-between text-[9px] leading-tight border-b border-dashed border-slate-400">
                 <div>
@@ -268,15 +263,14 @@ include 'header.php';
                 <div class="text-right">
                     <h2 class="text-base font-bold text-slate-800">TAX INVOICE / BILL</h2>
                     <div class="text-[10px] text-slate-600 mt-1">
-                        <div>GSTIN: <strong><?php echo htmlspecialchars($shop_gstin); ?></strong></div>
-                        <div>Invoice: <strong><?php echo htmlspecialchars($order['order_number']); ?></strong></div>
+                        <div class="mt-1">Invoice: <strong class="text-xl font-black"><?php echo htmlspecialchars($order['order_number']); ?></strong></div>
                         <div>Date: <strong><?php echo date('d M Y', strtotime($order['order_date'])); ?></strong></div>
                     </div>
                 </div>
             </div>
 
             <!-- Billing Grid -->
-            <div class="grid grid-cols-2 gap-4 py-6 border-b border-slate-200 text-[10px]">
+            <div class="py-6 border-b border-slate-200 text-[10px]">
                 <div>
                     <span class="block text-slate-500 uppercase font-semibold">BILLED TO:</span>
                     <span class="block font-bold text-sm mt-0.5 text-slate-900"><?php echo htmlspecialchars($order['customer_name']); ?></span>
@@ -285,15 +279,6 @@ include 'header.php';
                     <?php if ($order['customer_email']): ?>
                         <span class="block text-slate-600"><?php echo htmlspecialchars($order['customer_email']); ?></span>
                     <?php endif; ?>
-                </div>
-                <div class="text-right">
-                    <span class="block text-slate-500 uppercase font-semibold">LOGISTICS SUMMARY:</span>
-                    <div class="mt-1 space-y-0.5 text-slate-700">
-                        <div>Service Desk: <strong><?php echo htmlspecialchars($shop_name); ?> Main Desk</strong></div>
-                        <div>Delivery Schedule: <strong><?php echo date('d M Y h:i A', strtotime($order['due_date'])); ?></strong></div>
-                        <div>Operator Code: <strong><?php echo htmlspecialchars($order['operator_username']); ?></strong></div>
-                        <div>Order Category: <strong><?php echo strtoupper($order['order_type']); ?> BASED</strong></div>
-                    </div>
                 </div>
             </div>
 
