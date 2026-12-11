@@ -2,7 +2,6 @@
 require_once 'db.php';
 
 $order_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-$auto_print = isset($_GET['print_auto']) && $_GET['print_auto'] === 'true';
 
 // Fetch order header
 $stmt = $pdo->prepare("SELECT o.*, 
@@ -78,10 +77,10 @@ include 'header.php';
         </div>
     </div>
     <div class="flex items-center space-x-3">
-        <button onclick="window.print()" 
+        <button onclick="openPrintOptions()"
             class="px-4 py-2 bg-[#cca096] hover:bg-[#b38278] text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow transition-all">
             <i class="bi bi-printer"></i>
-            <span>PRINT RECEIPT / INVOICE</span>
+            <span>PRINT BILL</span>
         </button>
 
         <a href="order-booking.php?type=<?php echo $order['order_type']; ?>&customer_id=<?php echo $order['customer_id']; ?>" 
@@ -98,10 +97,10 @@ include 'header.php';
 </div>
 
 <!-- Container for Previews -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 no-print mb-12">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
     <!-- Left Column: Thermal Receipt Preview (80mm format) -->
-    <div class="lg:col-span-5 space-y-4">
-        <h3 class="text-sm font-bold text-[#7a625e] uppercase tracking-widest flex items-center space-x-2">
+    <div class="lg:col-span-5 space-y-4 thermal-invoice">
+        <h3 class="no-print text-sm font-bold text-[#7a625e] uppercase tracking-widest flex items-center space-x-2">
             <i class="bi bi-receipt text-[#cca096]"></i>
             <span>Thermal Bill (80mm)</span>
         </h3>
@@ -248,14 +247,14 @@ include 'header.php';
     </div>
 
     <!-- Right Column: A4 Full Invoice Preview -->
-    <div class="lg:col-span-7 space-y-4">
+    <div class="lg:col-span-7 space-y-4 a4-invoice">
         <h3 class="text-sm font-bold text-[#7a625e] uppercase tracking-widest flex items-center space-x-2">
             <i class="bi bi-file-earmark-spreadsheet text-[#cca096]"></i>
             <span>A4 Document Invoice</span>
         </h3>
 
         <!-- A4 Page Container -->
-        <div class="bg-white text-slate-900 p-8 rounded-xl shadow border border-slate-200 max-w-[650px] mx-auto text-xs leading-relaxed">
+        <div class="a4-page bg-white text-slate-900 p-8 rounded-xl shadow border border-slate-200 max-w-[650px] mx-auto text-xs leading-relaxed">
             <!-- Header Grid -->
             <div class="flex justify-between items-start pb-6 border-b border-slate-300">
                 <div>
@@ -401,44 +400,136 @@ include 'header.php';
     </div>
 </div>
 
+<div class="modal fade no-print" id="printFormatModal" tabindex="-1" aria-labelledby="printFormatModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-white border border-[#f2e6e3] rounded-2xl text-[#4a3734]">
+            <div class="modal-header border-bottom border-[#f2e6e3]">
+                <h5 class="modal-title font-bold" id="printFormatModalLabel">Choose bill format</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body flex flex-col sm:flex-row gap-3">
+                <button type="button" onclick="printInvoice('thermal')" class="flex-1 px-4 py-3 bg-[#cca096] hover:bg-[#b38278] text-white rounded-xl font-bold">
+                    <i class="bi bi-receipt me-1"></i> Thermal (80mm)
+                </button>
+                <button type="button" onclick="printInvoice('a4')" class="flex-1 px-4 py-3 bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-bold">
+                    <i class="bi bi-file-earmark-text me-1"></i> A4 Invoice
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Print Styles -->
 <style>
     @media print {
+        @page {
+            margin: 4mm;
+        }
+
         body {
             background-color: #ffffff !important;
             color: #000000 !important;
+            display: block !important;
+            overflow: visible !important;
+            height: auto !important;
         }
-        aside, header, nav, footer, .no-print, .btn, button, .top-nav, main {
+        aside, header, nav, footer, .no-print, .btn, button, .top-nav {
             display: none !important;
         }
         
-        .receipt-content, .receipt-content * {
+        body > .flex-1 {
             display: block !important;
+            overflow: visible !important;
+            height: auto !important;
+        }
+
+        main {
+            display: block !important;
+            overflow: visible !important;
+            height: auto !important;
+            padding: 0 !important;
+        }
+
+        main > .grid {
+            display: block !important;
+            margin: 0 !important;
+        }
+
+        .thermal-invoice, .a4-invoice {
+            display: none !important;
+        }
+
+        body.print-thermal {
+            width: 80mm !important;
+            min-width: 80mm !important;
+        }
+
+        body.print-thermal main > .grid {
+            width: 80mm !important;
+        }
+
+        body.print-thermal .thermal-invoice {
+            display: block !important;
+            width: 80mm !important;
+            max-width: 80mm !important;
+        }
+
+        body.print-a4 main > .grid {
+            width: 100% !important;
+        }
+
+        body.print-a4 .a4-invoice {
+            display: block !important;
+            width: 100% !important;
+        }
+
+        body.print-a4 .a4-page {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
         }
         
         .receipt-content {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 80mm;
+            position: static !important;
+            width: 80mm !important;
+            max-width: 80mm !important;
             border: none !important;
             box-shadow: none !important;
             padding: 0 !important;
             margin: 0 !important;
+            break-inside: avoid;
         }
     }
 </style>
 
-<!-- Auto Print Script Trigger if requested -->
-<?php if ($auto_print): ?>
 <script>
-    window.addEventListener('DOMContentLoaded', (event) => {
-        setTimeout(function() {
+    function openPrintOptions() {
+        var modalElement = document.getElementById('printFormatModal');
+        var modal = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
+        modal.show();
+    }
+
+    function printInvoice(format) {
+        document.body.classList.remove('print-thermal', 'print-a4');
+        document.body.classList.add(format === 'a4' ? 'print-a4' : 'print-thermal');
+
+        var modal = bootstrap.Modal.getInstance(document.getElementById('printFormatModal'));
+        if (modal) {
+            modal.hide();
+        }
+
+        window.setTimeout(function() {
             window.print();
-        }, 800);
+        }, 350);
+    }
+
+    window.addEventListener('afterprint', function() {
+        document.body.classList.remove('print-thermal', 'print-a4');
     });
 </script>
-<?php endif; ?>
 
 <?php
 include 'footer.php';

@@ -630,7 +630,7 @@ include 'header.php';
     var selectedTopUps = {};
     var isExpress = false;
 
-    $(document).ready(function() {
+    document.addEventListener('DOMContentLoaded', function() {
         var defaultPieceService = $("#btn-service-<?php echo $default_piece_service_id; ?>");
         if (defaultPieceService.length) {
             defaultPieceService.click();
@@ -755,6 +755,12 @@ include 'header.php';
     }
 
     function openGarmentModal() {
+        if (!currentServiceId || !$("#btn-service-" + currentServiceId).length) {
+            var defaultPieceService = $("#btn-service-<?php echo $default_piece_service_id; ?>");
+            if (defaultPieceService.length) {
+                defaultPieceService.trigger("click");
+            }
+        }
         resetActiveSelection();
         var garmentModal = new bootstrap.Modal(document.getElementById('garmentModal'));
         garmentModal.show();
@@ -818,6 +824,12 @@ include 'header.php';
     }
 
     function openWeightModal() {
+        if (!selectedWeightServiceId || !$("#btn-wservice-" + selectedWeightServiceId).length) {
+            var defaultWeightService = $("#btn-wservice-<?php echo $default_weight_service_id; ?>");
+            if (defaultWeightService.length) {
+                defaultWeightService.trigger("click");
+            }
+        }
         var weightModal = new bootstrap.Modal(document.getElementById('weightModal'));
         weightModal.show();
     }
@@ -869,13 +881,25 @@ include 'header.php';
             $("#cart-item-count").text(cartItems.length + " items");
             
             cartItems.forEach(function(item) {
-                var sizeText = item.weight ? item.weight.toFixed(2) + " KG (" + item.number_of_garments + " pcs)" : item.quantity + " Pcs";
+                var isWeightItem = item.weight !== null && item.weight !== undefined;
+                var sizeText = isWeightItem ? item.weight.toFixed(2) + " KG (" + item.number_of_garments + " pcs)" : item.quantity + " Pcs";
+                var sizeMarkup = sizeText;
+                var rateMarkup = "₹" + item.rate.toFixed(2);
+                if (editingOrderId) {
+                    sizeMarkup = isWeightItem
+                        ? `<div class="flex flex-col items-center gap-1">
+                               <label class="text-[9px] text-slate-500">KG <input type="number" min="0.01" step="0.01" value="${item.weight}" onchange="updateCartItem(${item.id}, 'weight', this.value)" class="w-16 border border-[#e2d5d2] rounded px-1 py-0.5 text-center"></label>
+                               <label class="text-[9px] text-slate-500">PCS <input type="number" min="1" step="1" value="${item.number_of_garments}" onchange="updateCartItem(${item.id}, 'number_of_garments', this.value)" class="w-16 border border-[#e2d5d2] rounded px-1 py-0.5 text-center"></label>
+                           </div>`
+                        : `<input type="number" min="1" step="1" value="${item.quantity}" onchange="updateCartItem(${item.id}, 'quantity', this.value)" class="w-16 border border-[#e2d5d2] rounded px-1 py-1 text-center">`;
+                    rateMarkup = `<input type="number" min="0" step="0.01" value="${item.rate.toFixed(2)}" onchange="updateCartItem(${item.id}, 'rate', this.value)" class="w-20 border border-[#e2d5d2] rounded px-1 py-1 text-end">`;
+                }
                 var rowHtml = `
                     <tr id="row-${item.id}">
                         <td class="py-3 font-bold text-[#4a3734]">${item.garment_name}</td>
                         <td class="py-3 text-[#7a625e] text-xs font-semibold">${item.service_name}</td>
-                        <td class="py-3 text-center text-[#4a3734] font-black text-sm">${sizeText}</td>
-                        <td class="py-3 text-end text-[#7a625e] text-sm font-semibold">₹${item.rate.toFixed(2)}</td>
+                        <td class="py-3 text-center text-[#4a3734] font-black text-sm">${sizeMarkup}</td>
+                        <td class="py-3 text-end text-[#7a625e] text-sm font-semibold">${rateMarkup}</td>
                         <td class="py-3 text-end text-[#4a3734] font-black text-sm">₹${item.amount.toFixed(2)}</td>
                         <td class="py-3 text-end text-[10px] text-[#7a625e] font-semibold">${item.brand} | ${item.color}</td>
                         <td class="py-3 text-end">
@@ -890,6 +914,26 @@ include 'header.php';
         }
         
         calculateSummary();
+    }
+
+    function updateCartItem(id, field, value) {
+        var item = cartItems.find(function(cartItem) {
+            return parseInt(cartItem.id, 10) === parseInt(id, 10);
+        });
+        var updatedValue = parseFloat(value);
+        if (!item || !Number.isFinite(updatedValue) || updatedValue < 0) {
+            renderCartTable();
+            return;
+        }
+
+        if (field === 'quantity' || field === 'number_of_garments') {
+            updatedValue = Math.max(1, Math.floor(updatedValue));
+        }
+        item[field] = updatedValue;
+        item.amount = item.weight !== null && item.weight !== undefined
+            ? item.weight * item.rate
+            : item.quantity * item.rate;
+        renderCartTable();
     }
 
     function removeFromCart(id) {
@@ -1082,7 +1126,7 @@ include 'header.php';
                 try {
                     var res = typeof response === 'string' ? JSON.parse(response) : response;
                     if (res.status === 'success') {
-                        window.location.href = "invoice.php?id=" + res.order_id + (editingOrderId ? "" : "&print_auto=true");
+                        window.location.href = "invoice.php?id=" + res.order_id;
                     } else {
                         alert("Error saving order: " + res.message);
                     }

@@ -222,7 +222,7 @@ $pickup_count = intval($stmt_pickups->fetch()['cnt'] ?? 0);
 
         <!-- Dynamic Real Notification Bar -->
         <?php if ($pickup_count > 0): ?>
-            <div class="bg-[#fcf0ed] border-b border-[#f5dbd5] text-[#7a625e] px-6 py-2.5 text-xs font-semibold flex items-center justify-between shadow-sm shrink-0">
+            <div class="no-print bg-[#fcf0ed] border-b border-[#f5dbd5] text-[#7a625e] px-6 py-2.5 text-xs font-semibold flex items-center justify-between shadow-sm shrink-0">
                 <div class="flex items-center space-x-2">
                     <span class="flex h-2 w-2 relative">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#cca096] opacity-75"></span>
